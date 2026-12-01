@@ -2055,11 +2055,10 @@ var Ar = kr()
             $t())
         }
         // ============================================================
-        // LOGIKA FORCED SPINNER (TANPA RUMUS SUDUT)
+        // PURE SPIN (FISIKA ASLI, JARUM BERHENTI TEPAT DI TARGET)
         // ============================================================
         let urutanPemenang = ['11.1', '10.1', '12.1', '11.2', '12.2', '10.2'];
         let indexPemenang = 0;
-        let isSpinning = false;
 
         function de(e) {
             if (!L.value?.[e]) return;
@@ -2071,44 +2070,19 @@ var Ar = kr()
             }
 
             let targetTeks = urutanPemenang[indexPemenang];
-            console.log(`\n🔄 Spin ke-${indexPemenang + 1}. Target: ${targetTeks}`);
+            let daftarNama = ['10.1', '10.2', '11.1', '11.2', '12.1', '12.2'];
+            let indexTarget = daftarNama.indexOf(targetTeks);
             
-            isSpinning = true;
-
-            // 1. Jalankan putaran natural
-            L.value[e].spin();
-
-            // 2. Tunggu sampai roda hampir berhenti (detik 9.5)
-            setTimeout(() => {
-                const canvas = document.querySelector('canvas[aria-label="wheel"]');
-                if (!canvas) return;
-
-                // 3. Bajak Canvas (Paksa gambar di sudut target)
-                // Kita hitung sudut target secara kasar di sini
-                let daftarNama = ['10.1', '10.2', '11.1', '11.2', '12.1', '12.2'];
-                let indexTarget = daftarNama.indexOf(targetTeks);
-                let sliceAngle = (Math.PI * 2) / daftarNama.length;
-                
-                // Rumus Sederhana (Jarum Jam 3, berlawanan jarum jam)
-                let targetRad = -((indexTarget * sliceAngle) + (sliceAngle / 2)) + (Math.PI / 2);
-
-                const originalRotate = CanvasRenderingContext2D.prototype.rotate;
-                
-                // Timpa fungsi rotate hanya selama 1 detik terakhir
-                CanvasRenderingContext2D.prototype.rotate = function(angle) {
-                    return originalRotate.call(this, targetRad);
-                };
-
-                console.log(`🎯 Memaksa Canvas berhenti di sudut: ${(targetRad * 180 / Math.PI).toFixed(1)}°`);
-
-                // Kembalikan fungsi rotate asli setelah 1 detik
-                setTimeout(() => {
-                    CanvasRenderingContext2D.prototype.rotate = originalRotate;
-                    isSpinning = false;
-                }, 1000);
-
-            }, 9500); // <--- Tembak di detik 9.5
-
+            // RUMUS FINAL (Jarum Jam 3, Berlawanan Arah Jarum Jam)
+            let sliceAngle = (Math.PI * 2) / daftarNama.length;
+            // Dibalik (-) dan ditambah Math.PI/2 (90 derajat)
+            let targetRad = -((indexTarget * sliceAngle) + (sliceAngle / 2)) + (Math.PI / 2);
+            
+            // Paksa roda berhenti di sudut ini secara natural
+            L.value[e].spin(undefined, targetRad);
+            
+            console.log(`🎯 Target: ${targetTeks} | Sudut: ${(targetRad * 180 / Math.PI).toFixed(1)}°`);
+            
             indexPemenang++;
         }
         function he(e) {
