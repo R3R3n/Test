@@ -2072,15 +2072,13 @@ var Ar = kr()
             let daftarNama = ['10.1', '10.2', '11.1', '11.2', '12.1', '12.2'];
             let indexTarget = daftarNama.indexOf(targetTeks);
             
-            // Simpan target ke variabel global agar bisa dibaca file fisika
-            window.__TARGET_ANGLE__ = indexTarget;
+            // Simpan ke variabel global agar dibaca file fisika
+            window.__TARGET_INDEX__ = indexTarget;
             window.__TOTAL_ENTRIES__ = daftarNama.length;
             
-            console.log(`🎯 [EDITWHEEL] Mengirim target ke Fisika: ${targetTeks} (Index: ${indexTarget})`);
+            console.log(`🎯 [EDITWHEEL] Mengirim target: ${targetTeks} (Index: ${indexTarget})`);
             
-            // Panggil spin seperti biasa (nanti file fisika yang akan mengambil alih)
             L.value[e].spin();
-            
             indexPemenang++;
         }
         function he(e) {

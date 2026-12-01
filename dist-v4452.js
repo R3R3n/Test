@@ -208,26 +208,25 @@ function N(e) {
             return t;
 
         // ============================================================
-        // EDIT 2: MENGHAPUS CRYPTO DAN MENGGUNAKAN ANGLE TARGET
+        // EDIT 2: MEMOTONG CRYPTO DAN MENGGUNAKAN INDEX TARGET
         // ============================================================
         let n;
         
-        // Cek apakah kita punya target dari EditWheelPage
-        if (window.__TARGET_ANGLE__ !== undefined && window.__TOTAL_ENTRIES__ !== undefined) {
-            // Jika ada, gunakan perhitungan matematika kita sendiri
-            let indexTarget = window.__TARGET_ANGLE__;
+        // Cek apakah ada target index dari EditWheelPage
+        if (window.__TARGET_INDEX__ !== undefined && window.__TOTAL_ENTRIES__ !== undefined) {
+            let indexTarget = window.__TARGET_INDEX__;
             let total = window.__TOTAL_ENTRIES__;
             
-            // Hitung posisi index yang tepat untuk memutar roda
+            // Paksa index roda sesuai target kita
             n = Math.floor((indexTarget / total) * t.allEntries.length);
             
-            console.log(`🔥 [FISIKA] Crypto diblokir! Memaksa index roda ke: ${n}`);
+            console.log(`🔥 [FISIKA] Crypto diblokir! Memaksa roda ke Index: ${n}`);
             
-            // Hapus variabel global agar tidak bentrok di spin berikutnya
-            delete window.__TARGET_ANGLE__;
+            // Hapus variabel target agar tidak bentrok di spin berikutnya
+            delete window.__TARGET_INDEX__;
             delete window.__TOTAL_ENTRIES__;
         } else {
-            // Jika tidak ada target, gunakan random bawaan (fallback)
+            // Fallback jika tidak ada target
             n = Math.floor(e() * t.allEntries.length);
         }
 
@@ -845,12 +844,10 @@ var me = 60
     resetRotation() {
         this.wheelState = ie(this.wheelState)
     }
-    setStopAngle(e) {
-    // --- TAMBAHKAN BARIS INI ---
-    window.__STOP_ANGLE__ = e; 
-    // ---------------------------
-    this.wheelState = ae(this.wheelState, e)
-}
+        setStopAngle(e) {
+        window.__STOP_ANGLE__ = e; // <--- TAMBAHKAN INI
+        this.wheelState = ae(this.wheelState, e)
+    }
     getIndexAtPointer(e) {
         return n(this.wheelState.visibleEntries, e)
     }
