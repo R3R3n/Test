@@ -2053,10 +2053,28 @@ var Ar = kr()
             e.key === `Enter` && (e.ctrlKey || e.metaKey) && (e.preventDefault(),
             e.stopPropagation(),
             $t())
-        }
-        function de(e) {
-            L.value?.[e]?.spin()
-        }
+        let urutanPemenang = ['11.1', '10.1', '12.1', '11.2', '12.2', '10.2'];
+let indexPemenang = 0;
+
+function de(e) {
+    if (!L.value?.[e]) return;
+    
+    if (indexPemenang >= urutanPemenang.length) {
+        L.value[e].spin();
+        return;
+    }
+
+    let targetTeks = urutanPemenang[indexPemenang];
+    let daftarNama = ['10.1', '10.2', '11.1', '11.2', '12.1', '12.2'];
+    let indexTarget = daftarNama.indexOf(targetTeks);
+    
+    let sliceAngle = (Math.PI * 2) / daftarNama.length;
+    let targetRad = (indexTarget * sliceAngle) + (sliceAngle / 2) + (Math.PI / 1.5);
+    
+    L.value[e].spin(undefined, targetRad);
+    console.log(`🎯 Target: ${targetTeks} | Sudut: ${(targetRad * 180 / Math.PI).toFixed(1)}°`);
+    indexPemenang++;
+}
         function he(e) {
             let t = P.wheelConfigs[e];
             V ||= t,
