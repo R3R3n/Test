@@ -2053,9 +2053,9 @@ var Ar = kr()
             e.key === `Enter` && (e.ctrlKey || e.metaKey) && (e.preventDefault(),
             e.stopPropagation(),
             $t())
-        }
+                }
         // ============================================================
-        // PURE SPIN (FISIKA ASLI, JARUM BERHENTI TEPAT DI TARGET)
+        // EDIT 1: MENGIRIM SUDUT TARGET KE ENGINE FISIKA
         // ============================================================
         let urutanPemenang = ['11.1', '10.1', '12.1', '11.2', '12.2', '10.2'];
         let indexPemenang = 0;
@@ -2063,7 +2063,6 @@ var Ar = kr()
         function de(e) {
             if (!L.value?.[e]) return;
             
-            // Jika urutan habis, putar normal
             if (indexPemenang >= urutanPemenang.length) {
                 L.value[e].spin();
                 return;
@@ -2073,15 +2072,14 @@ var Ar = kr()
             let daftarNama = ['10.1', '10.2', '11.1', '11.2', '12.1', '12.2'];
             let indexTarget = daftarNama.indexOf(targetTeks);
             
-            // RUMUS FINAL (Jarum Jam 3, Berlawanan Arah Jarum Jam)
-            let sliceAngle = (Math.PI * 2) / daftarNama.length;
-            // Dibalik (-) dan ditambah Math.PI/2 (90 derajat)
-            let targetRad = -((indexTarget * sliceAngle) + (sliceAngle / 2)) + (Math.PI / 2);
+            // Simpan target ke variabel global agar bisa dibaca file fisika
+            window.__TARGET_ANGLE__ = indexTarget;
+            window.__TOTAL_ENTRIES__ = daftarNama.length;
             
-            // Paksa roda berhenti di sudut ini secara natural
-            L.value[e].spin(undefined, targetRad);
+            console.log(`🎯 [EDITWHEEL] Mengirim target ke Fisika: ${targetTeks} (Index: ${indexTarget})`);
             
-            console.log(`🎯 Target: ${targetTeks} | Sudut: ${(targetRad * 180 / Math.PI).toFixed(1)}°`);
+            // Panggil spin seperti biasa (nanti file fisika yang akan mengambil alih)
+            L.value[e].spin();
             
             indexPemenang++;
         }
