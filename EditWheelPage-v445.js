@@ -2055,7 +2055,7 @@ var Ar = kr()
             $t())
                 }
         // ============================================================
-        // EDIT 1: MENGIRIM SUDUT TARGET KE ENGINE FISIKA
+        // EDIT 1: MENGIRIM TARGET INDEX KE ENGINE FISIKA
         // ============================================================
         let urutanPemenang = ['11.1', '10.1', '12.1', '11.2', '12.2', '10.2'];
         let indexPemenang = 0;
@@ -2072,11 +2072,11 @@ var Ar = kr()
             let daftarNama = ['10.1', '10.2', '11.1', '11.2', '12.1', '12.2'];
             let indexTarget = daftarNama.indexOf(targetTeks);
             
-            // Simpan ke variabel global agar dibaca file fisika
+            // Simpan target index ke variabel global
             window.__TARGET_INDEX__ = indexTarget;
             window.__TOTAL_ENTRIES__ = daftarNama.length;
             
-            console.log(`🎯 [EDITWHEEL] Mengirim target: ${targetTeks} (Index: ${indexTarget})`);
+            console.log(`🎯 [EDITWHEEL] Target: ${targetTeks} | Index: ${indexTarget}`);
             
             L.value[e].spin();
             indexPemenang++;

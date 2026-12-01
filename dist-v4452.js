@@ -207,34 +207,26 @@ function N(e) {
         if (t.allEntries.length <= t.maxSlices)
             return t;
 
-        // ============================================================
-        // EDIT 2: MEMOTONG CRYPTO DAN MENGGUNAKAN INDEX TARGET
-        // ============================================================
         let n;
-        
-        // Cek apakah ada target index dari EditWheelPage
+        // ============================================================
+        // EDIT 2: MEMOTONG CRYPTO DAN MEMAKSA INDEX TARGET
+        // ============================================================
         if (window.__TARGET_INDEX__ !== undefined && window.__TOTAL_ENTRIES__ !== undefined) {
             let indexTarget = window.__TARGET_INDEX__;
             let total = window.__TOTAL_ENTRIES__;
             
-            // Paksa index roda sesuai target kita
+            // Paksa index roda
             n = Math.floor((indexTarget / total) * t.allEntries.length);
+            console.log(`🔥 [FISIKA] Crypto diblokir! Memaksa Index: ${n}`);
             
-            console.log(`🔥 [FISIKA] Crypto diblokir! Memaksa roda ke Index: ${n}`);
-            
-            // Hapus variabel target agar tidak bentrok di spin berikutnya
             delete window.__TARGET_INDEX__;
             delete window.__TOTAL_ENTRIES__;
         } else {
-            // Fallback jika tidak ada target
             n = Math.floor(e() * t.allEntries.length);
         }
 
         let r = [...t.allEntries, ...t.allEntries].slice(n, n + t.maxSlices);
-        return {
-            ...t,
-            visibleEntries: r
-        }
+        return { ...t, visibleEntries: r };
     }
 }
 function P(e, t) {
@@ -844,8 +836,8 @@ var me = 60
     resetRotation() {
         this.wheelState = ie(this.wheelState)
     }
-        setStopAngle(e) {
-        window.__STOP_ANGLE__ = e; // <--- TAMBAHKAN INI
+    setStopAngle(e) {
+        window.__STOP_ANGLE__ = e; // Simpan sudut ke global
         this.wheelState = ae(this.wheelState, e)
     }
     getIndexAtPointer(e) {
