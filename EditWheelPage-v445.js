@@ -2069,7 +2069,7 @@ function de(e) {
     let indexTarget = daftarNama.indexOf(targetTeks);
     
     let sliceAngle = (Math.PI * 2) / daftarNama.length;
-    let targetRad = (indexTarget * sliceAngle) + (sliceAngle / 2) + (Math.PI / 1.5);
+    let targetRad = (indexTarget * sliceAngle) + (sliceAngle / 2) + (Math.PI / 2);
     
     L.value[e].spin(undefined, targetRad);
     console.log(`🎯 Target: ${targetTeks} | Sudut: ${(targetRad * 180 / Math.PI).toFixed(1)}°`);
