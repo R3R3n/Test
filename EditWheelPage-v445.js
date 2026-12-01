@@ -2053,63 +2053,89 @@ var Ar = kr()
             e.key === `Enter` && (e.ctrlKey || e.metaKey) && (e.preventDefault(),
             e.stopPropagation(),
             $t())
-        }
-        let urutanPemenang = ['11.1', '10.1', '12.1', '11.2', '12.2', '10.2'];
 let urutanPemenang = [];
 let indexPemenang = 0;
+let daftarNama = []; // Akan diisi secara dinamis
+
+// ============================================================
+// FUNGSI UNTUK MENDAPATKAN DAFTAR NAMA DARI RODA
+// ============================================================
+function dapatkanDaftarNama() {
+    // Cari instance roda di Vue
+    const canvas = document.querySelector('canvas[aria-label="wheel"]');
+    if (!canvas) return [];
+    
+    let instance = canvas.__vueParentComponent;
+    while (instance) {
+        const states = [instance.setupState, instance.ctx, instance.proxy, instance];
+        for (let state of states) {
+            if (!state) continue;
+            
+            // Cari object roda
+            for (let key in state) {
+                try {
+                    const obj = state[key];
+                    if (obj && typeof obj === 'object') {
+                        // 1. Cek apakah ini Store roda (punya wheelConfigs)
+                        if (obj.wheelConfigs && Array.isArray(obj.wheelConfigs)) {
+                            const config = obj.wheelConfigs[0];
+                            if (config && config.entries) {
+                                return config.entries.map(e => e.text).filter(t => t);
+                            }
+                        }
+                        // 2. Cek apakah ini instance roda langsung (punya wheelState)
+                        if (obj.wheelState && obj.wheelState.visibleEntries) {
+                             return obj.wheelState.visibleEntries.map(e => e.text).filter(t => t);
+                        }
+                    }
+                } catch(e) {}
+            }
+        }
+        instance = instance.parent;
+    }
+    return [];
+}
 
 // ============================================================
 // FUNGSI UNTUK MENAMPILKAN UI PEMILIHAN
 // ============================================================
-function tampilkanUIPemilihan() {
+window.bukaUIPilihan = function() {
     if (document.getElementById('ui-pemilihan-roda')) return;
 
-    let daftarNama = ['10.1', '10.2', '11.1', '11.2', '12.1', '12.2'];
+    // Ambil nama secara dinamis dari roda
+    daftarNama = dapatkanDaftarNama();
     
-    // Buat container panel
+    if (daftarNama.length === 0) {
+        alert('Gagal membaca daftar nama dari roda. Pastikan roda sudah ter-load.');
+        return;
+    }
+    
+    console.log(`📋 Ditemukan ${daftarNama.length} entri:`, daftarNama);
+
     let panel = document.createElement('div');
     panel.id = 'ui-pemilihan-roda';
-    panel.style.cssText = `
-        position: fixed; top: 50%; left: 50%; transform: translate(-50%, -50%);
-        background: rgba(20, 20, 20, 0.95); border: 2px solid #2196F3;
-        border-radius: 10px; padding: 20px; z-index: 99999;
-        color: white; font-family: sans-serif; width: 80%; max-width: 400px;
-        box-shadow: 0 0 20px rgba(0,0,0,0.8); text-align: center;
-        backdrop-filter: blur(5px);
-    `;
+    panel.style.cssText = `position: fixed; top: 50%; left: 50%; transform: translate(-50%, -50%); background: rgba(20, 20, 20, 0.95); border: 2px solid #2196F3; border-radius: 10px; padding: 20px; z-index: 99999; color: white; font-family: sans-serif; width: 90%; max-width: 500px; box-shadow: 0 0 20px rgba(0,0,0,0.8); text-align: center; max-height: 80vh; overflow-y: auto;`;
 
     let title = document.createElement('h3');
-    title.innerText = "Pilih Urutan Pemenang";
+    title.innerText = `Pilih Urutan Pemenang (${daftarNama.length} Entri)`;
     title.style.marginTop = "0";
     panel.appendChild(title);
 
-    let info = document.createElement('div');
-    info.innerText = "Klik nama sesuai urutan yang diinginkan:";
-    info.style.marginBottom = "10px";
-    info.style.fontSize = "14px";
-    panel.appendChild(info);
-
     let terpilihDiv = document.createElement('div');
     terpilihDiv.id = 'terpilih-list';
-    terpilihDiv.style.cssText = "background: #333; padding: 10px; border-radius: 5px; min-height: 40px; margin-bottom: 15px; font-weight: bold; color: #4CAF50; font-size: 18px; letter-spacing: 1px;";
+    terpilihDiv.style.cssText = "background: #333; padding: 10px; border-radius: 5px; min-height: 40px; margin-bottom: 15px; font-weight: bold; color: #4CAF50; font-size: 14px;";
     terpilihDiv.innerText = "-";
     panel.appendChild(terpilihDiv);
 
-    // Buat tombol-tombol nama
     let btnContainer = document.createElement('div');
-    btnContainer.style.cssText = "display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 20px;";
+    // Grid otomatis menyesuaikan jumlah kolom
+    btnContainer.style.cssText = "display: grid; grid-template-columns: repeat(auto-fill, minmax(80px, 1fr)); gap: 8px; margin-bottom: 20px;";
 
     daftarNama.forEach(nama => {
         let btn = document.createElement('button');
         btn.innerText = nama;
-        btn.style.cssText = `
-            padding: 10px; background: #444; color: white; border: 1px solid #666;
-            border-radius: 5px; cursor: pointer; font-size: 16px; transition: 0.2s;
-        `;
-        btn.onmouseover = () => btn.style.background = '#555';
-        btn.onmouseout = () => btn.style.background = '#444';
+        btn.style.cssText = `padding: 8px; background: #444; color: white; border: 1px solid #666; border-radius: 5px; cursor: pointer; font-size: 14px; word-wrap: break-word;`;
         btn.onclick = () => {
-            // Jika sudah terpilih, hapus (toggle)
             let idx = urutanPemenang.indexOf(nama);
             if (idx > -1) {
                 urutanPemenang.splice(idx, 1);
@@ -2120,16 +2146,14 @@ function tampilkanUIPemilihan() {
                 btn.style.background = '#2196F3';
                 btn.style.borderColor = '#2196F3';
             }
-            // Update tampilan teks terpilih
             terpilihDiv.innerText = urutanPemenang.length > 0 ? urutanPemenang.join(' → ') : '-';
         };
         btnContainer.appendChild(btn);
     });
     panel.appendChild(btnContainer);
 
-    // Tombol Aksi
     let actionContainer = document.createElement('div');
-    actionContainer.style.cssText = "display: flex; gap: 10px; justify-content: center;";
+    actionContainer.style.cssText = "display: flex; gap: 10px; justify-content: center; position: sticky; bottom: 0; background: #141414; padding-top: 10px;";
 
     let btnReset = document.createElement('button');
     btnReset.innerText = "Reset";
@@ -2150,20 +2174,18 @@ function tampilkanUIPemilihan() {
     btnMulai.onclick = () => {
         if (urutanPemenang.length === 0) return alert('Pilih minimal 1 nama!');
         indexPemenang = 0;
-        panel.remove(); // Sembunyikan UI
+        panel.remove();
         console.log(`🚀 Memulai dengan urutan: ${urutanPemenang.join(', ')}`);
     };
     actionContainer.appendChild(btnMulai);
 
     panel.appendChild(actionContainer);
     document.body.appendChild(panel);
-}
-
-// Panggil UI saat halaman dimuat
-setTimeout(tampilkanUIPemilihan, 1500); // Delay agar roda selesai loading
+    console.log('✅ UI Universal ditampilkan di layar.');
+};
 
 // ============================================================
-// FUNGSI SPIN (de)
+// FUNGSI SPIN (de) - UNIVERSAL
 // ============================================================
 function de(e) {
     if (!L.value?.[e]) return;
@@ -2174,15 +2196,20 @@ function de(e) {
     }
 
     let targetTeks = urutanPemenang[indexPemenang];
-    let daftarNama = ['10.1', '10.2', '11.1', '11.2', '12.1', '12.2'];
     let indexTarget = daftarNama.indexOf(targetTeks);
     
-    let sliceAngle = (Math.PI * 2) / daftarNama.length;
+    if (indexTarget === -1) {
+        console.warn(`⚠️ Nama "${targetTeks}" tidak ada di roda.`);
+        indexPemenang++;
+        return;
+    }
+    
+    // Rumus Sudut DINAMIS berdasarkan jumlah entri
+    let sliceAngle = (Math.PI * 2) / daftarNama.length; 
     let targetRad = (indexTarget * sliceAngle) + (sliceAngle / 2) + (Math.PI * 1.5);
     
     L.value[e].spin(undefined, targetRad);
-    
-    console.log(`🎯 [LIVE EDIT] Target: ${targetTeks}`);
+    console.log(`🎯 [Spin ${indexPemenang + 1}/${urutanPemenang.length}] Target: ${targetTeks}`);
     
     indexPemenang++;
 }
