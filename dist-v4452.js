@@ -846,8 +846,11 @@ var me = 60
         this.wheelState = ie(this.wheelState)
     }
     setStopAngle(e) {
-        this.wheelState = ae(this.wheelState, e)
-    }
+    // --- TAMBAHKAN BARIS INI ---
+    window.__STOP_ANGLE__ = e; 
+    // ---------------------------
+    this.wheelState = ae(this.wheelState, e)
+}
     getIndexAtPointer(e) {
         return n(this.wheelState.visibleEntries, e)
     }
